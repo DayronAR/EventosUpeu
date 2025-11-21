@@ -24,4 +24,6 @@ public interface InscripcionesMapper {
     @Mapping(target = "asistencias", ignore = true)
     @Mapping(target = "pago", ignore = true)
     InscripcionesEntity inscripcionDTOToInscripcionEntity(InscripcionesDTO inscripcionesDTO);
+
+
 }

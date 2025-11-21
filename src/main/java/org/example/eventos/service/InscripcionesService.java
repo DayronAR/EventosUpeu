@@ -3,6 +3,7 @@ package org.example.eventos.service;
 import org.example.eventos.dto.InscripcionesDTO;
 
 import java.util.List;
+import java.util.Map;
 
 public interface InscripcionesService {
 
@@ -16,13 +17,16 @@ public interface InscripcionesService {
 
     void delete(Long id);
 
-    List<InscripcionesDTO> createBulk(Long eventoId, List<String> codigos);
+    Map<String, Object> createBulk(Long eventoId, List<String> codigos);
+
 
     List<InscripcionesDTO> findByUsuarioId(Long usuarioId);
     List<InscripcionesDTO> findByEventoId(Long eventoId);
     List<InscripcionesDTO> findByCodigoEstudiante(String codigoEstudiante);
 
     InscripcionesDTO updateEstado(Long id, String estado);
+
     List<InscripcionesDTO> updateEstadoBulk(List<Long> ids, String estado);
+
     InscripcionesDTO markAsistioFromScan(Long id, Long scannedById);
 }
