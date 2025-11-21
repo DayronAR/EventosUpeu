@@ -5,7 +5,7 @@ import org.example.eventos.dto.InscripcionesDTO;
 import org.example.eventos.dto.InscripcionesBulkRequest;
 import org.example.eventos.dto.RegistroMasivoRequest;
 import org.example.eventos.dto.RegistroMasivoResponse;
-import org.example.eventos.repository.EstudianteUpeuRepository;
+import org.example.eventos.repository.UsuariosRepository;
 import org.example.eventos.service.InscripcionesService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -26,9 +26,7 @@ public class InscripcionesController {
 
     private final InscripcionesService inscripcionesService;
     private final JwtUtils jwtUtils;
-
-    // IMPORTANTE → agregar este repo para validar los códigos
-    private final EstudianteUpeuRepository estudianteRepository;
+    private final UsuariosRepository usuariosRepository;
 
     // ------------------------------------------------------
     // CRUD BASE
@@ -67,11 +65,19 @@ public class InscripcionesController {
         return inscripcionesService.create(inscripcionesDTO);
     }
 
-    @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','COORDINADOR')")
-    public InscripcionesDTO updateInscripcion(@PathVariable Long id, @RequestBody InscripcionesDTO inscripcionesDTO) {
-        return inscripcionesService.update(id, inscripcionesDTO);
+    //@PutMapping("/{id}")
+    @PatchMapping("/{id}")
+    public InscripcionesDTO patchEstado(
+            @PathVariable Long id,
+            @RequestBody Map<String, String> body) {
+
+        String estado = body.get("estado");
+        return inscripcionesService.updateEstado(id, estado);
     }
+
+
+
+
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','COORDINADOR')")
@@ -79,37 +85,18 @@ public class InscripcionesController {
         inscripcionesService.delete(id);
     }
 
+
     // ------------------------------------------------------
-    // BULK
+    // REGISTRO MASIVO (OK)
     // ------------------------------------------------------
 
     @PostMapping("/bulk")
     @PreAuthorize("hasAnyRole('ADMIN','COORDINADOR')")
-    public List<InscripcionesDTO> createBulk(@RequestBody InscripcionesBulkRequest request) {
+    public Map<String, Object> createBulk(@RequestBody InscripcionesBulkRequest request) {
         return inscripcionesService.createBulk(request.getEventoId(), request.getCodigos());
     }
 
-    @PatchMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','COORDINADOR')")
-    public InscripcionesDTO patchEstado(@PathVariable Long id, @RequestBody Map<String, String> body) {
-        String estado = body.get("estado");
-        return inscripcionesService.updateEstado(id, estado);
-    }
 
-    @PatchMapping("/bulk")
-    @PreAuthorize("hasAnyRole('ADMIN','COORDINADOR')")
-    public List<InscripcionesDTO> patchEstadoBulk(@RequestBody Map<String, Object> body) {
-        Object idsObj = body.get("ids");
-        String estado = String.valueOf(body.get("estado"));
-
-        List<Long> ids = new ArrayList<>();
-        if (idsObj instanceof List<?> list) {
-            for (Object o : list) {
-                ids.add(Long.valueOf(String.valueOf(o)));
-            }
-        }
-        return inscripcionesService.updateEstadoBulk(ids, estado);
-    }
 
     // ------------------------------------------------------
     // QR
@@ -121,18 +108,18 @@ public class InscripcionesController {
         InscripcionesDTO dto = inscripcionesService.findById(id);
         long ttlMs = 10 * 60 * 1000L;
 
-        Map<String, Object> claims = new java.util.HashMap<>();
-        claims.put("inscripcionId", dto.getId());
-        claims.put("eventoId", dto.getEventoId());
-        claims.put("codigoEstudiante", dto.getCodigoEstudiante());
+        Map<String, Object> claims = Map.of(
+                "inscripcionId", dto.getId(),
+                "eventoId", dto.getEventoId(),
+                "codigoEstudiante", dto.getCodigoEstudiante()
+        );
 
         String token = jwtUtils.generateTokenWithTtl(claims, "qr-inscripcion", ttlMs);
 
-        Map<String, Object> res = new java.util.HashMap<>();
-        res.put("payload", token);
-        res.put("expiresAt", new java.util.Date(System.currentTimeMillis() + ttlMs));
-
-        return res;
+        return Map.of(
+                "payload", token,
+                "expiresAt", new java.util.Date(System.currentTimeMillis() + ttlMs)
+        );
     }
 
     @PostMapping("/scan")
@@ -143,8 +130,8 @@ public class InscripcionesController {
 
         Long inscId = Long.valueOf(String.valueOf(claims.get("inscripcionId")));
 
-        org.springframework.security.core.Authentication auth =
-                org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        var auth = org.springframework.security.core.context.SecurityContextHolder
+                .getContext().getAuthentication();
 
         Long scannedById = null;
         if (auth != null && auth.getPrincipal() instanceof org.example.eventos.security.model.UsuarioPrincipal up) {
@@ -154,8 +141,9 @@ public class InscripcionesController {
         return inscripcionesService.markAsistioFromScan(inscId, scannedById);
     }
 
+
     // ------------------------------------------------------
-    // VALIDAR CÓDIGOS MASIVOS (REGISTRO MASIVO)
+    // VALIDACIÓN MASIVA (YA FUNCIONA)
     // ------------------------------------------------------
 
     @PostMapping("/validar-masivo")
@@ -166,23 +154,15 @@ public class InscripcionesController {
         List<String> invalidos = new ArrayList<>();
 
         for (String codigo : codigos) {
-
-            Long codigoLong;
-
-            // Validar que sea número
-            try {
-                codigoLong = Long.valueOf(codigo);
-            } catch (Exception e) {
+            if (codigo == null || codigo.isBlank()) {
                 invalidos.add(codigo);
                 continue;
             }
 
-            // Validar existencia en BD
-            if (estudianteRepository.existsByCodigoEstudiante(codigoLong)) {
-                validos.add(codigo);
-            } else {
-                invalidos.add(codigo);
-            }
+            boolean existe = usuariosRepository.existsByCodigoEstudiante(codigo);
+
+            if (existe) validos.add(codigo);
+            else invalidos.add(codigo);
         }
 
         RegistroMasivoResponse response = new RegistroMasivoResponse(

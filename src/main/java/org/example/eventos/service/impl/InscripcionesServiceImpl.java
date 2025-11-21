@@ -11,10 +11,9 @@ import org.example.eventos.service.InscripcionesService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Date;
+import java.util.*;
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.ArrayList;
+
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
@@ -133,13 +132,26 @@ public class InscripcionesServiceImpl implements InscripcionesService {
 
     @Override
     public InscripcionesDTO updateEstado(Long id, String estado) {
+
         InscripcionesEntity entity = inscripcionesRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Inscripción no encontrada"));
+                .orElseThrow(() -> new RuntimeException("Inscripción no encontrada"));
+
+        if ("ASISTIO".equalsIgnoreCase(estado)) {
+            entity.setFechaConfirmacion(new Date());
+        } else if ("CONFIRMADO".equalsIgnoreCase(estado)) {
+            entity.setFechaConfirmacion(null);
+        }
+
         entity.setEstado(estado);
-        entity.setUpdatedAt(new Date());
-        InscripcionesEntity save = inscripcionesRepository.save(entity);
-        return inscripcionesMapper.inscripcionEntityToInscripcionDTO(save);
+
+        InscripcionesEntity saved = inscripcionesRepository.save(entity);
+
+        return inscripcionesMapper.inscripcionEntityToInscripcionDTO(saved);
     }
+
+
+
+
 
     @Override
     public java.util.List<InscripcionesDTO> updateEstadoBulk(java.util.List<Long> ids, String estado) {
@@ -181,31 +193,43 @@ public class InscripcionesServiceImpl implements InscripcionesService {
     }
 
     @Override
-    public List<InscripcionesDTO> createBulk(Long eventoId, List<String> codigos) {
+    public Map<String, Object> createBulk(Long eventoId, List<String> codigos) {
 
-        List<InscripcionesDTO> results = new ArrayList<>();
+        Map<String, Object> response = new HashMap<>();
 
-        // cargar el evento
+        List<String> yaInscritos = new ArrayList<>();
+        List<String> noExisten = new ArrayList<>();
+        List<InscripcionesDTO> nuevos = new ArrayList<>();
+
+        // cargar evento
         EventoEntity evento = eventoRepository.findById(eventoId)
                 .orElseThrow(() -> new EntityNotFoundException("Evento no encontrado"));
 
         for (String code : codigos) {
 
-            // buscar usuario por código estudiante
-            UsuariosEntity usuario = usuariosRepository.findByCodigoEstudiante(code)
-                    .orElse(null);
+            if (code == null || code.isBlank()) {
+                noExisten.add(code);
+                continue;
+            }
+
+            // buscar usuario
+            UsuariosEntity usuario = usuariosRepository.findByCodigoEstudiante(code).orElse(null);
 
             if (usuario == null) {
-                // no existe usuario → ignorar
+                noExisten.add(code);
                 continue;
             }
 
-            // evitar duplicados
-            if (inscripcionesRepository.existsByEvento_IdAndCodigoEstudiante(eventoId, code)) {
+            // validar duplicado
+            boolean exists = inscripcionesRepository
+                    .existsByEvento_IdAndCodigoEstudiante(eventoId, code);
+
+            if (exists) {
+                yaInscritos.add(code);
                 continue;
             }
 
-            // crear inscripción
+            // crear inscripción nueva
             InscripcionesEntity ins = new InscripcionesEntity();
             ins.setEvento(evento);
             ins.setUsuario(usuario);
@@ -220,12 +244,18 @@ public class InscripcionesServiceImpl implements InscripcionesService {
             ins.setFechaInscripcion(new Date());
 
             InscripcionesEntity saved = inscripcionesRepository.save(ins);
-
-            results.add(inscripcionesMapper.inscripcionEntityToInscripcionDTO(saved));
+            nuevos.add(inscripcionesMapper.inscripcionEntityToInscripcionDTO(saved));
         }
 
-        return results;
+        // empaquetar respuesta
+        response.put("nuevos", nuevos);
+        response.put("yaInscritos", yaInscritos);
+        response.put("noExisten", noExisten);
+
+        return response;
     }
+
+
 
 
 

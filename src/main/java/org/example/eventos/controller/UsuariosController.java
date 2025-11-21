@@ -3,6 +3,9 @@ package org.example.eventos.controller;
 
 import lombok.RequiredArgsConstructor;
 import org.example.eventos.dto.UsuariosDTO;
+import org.example.eventos.entity.UsuariosEntity;
+import org.example.eventos.mapper.UsuariosMapper;
+import org.example.eventos.repository.UsuariosRepository;
 import org.example.eventos.service.UsuariosService;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,6 +19,8 @@ import java.util.List;
 public class UsuariosController {
 
     private final UsuariosService usuariosService;
+    private final UsuariosRepository usuariosRepository;
+    private final UsuariosMapper usuariosMapper;
 
     @GetMapping
     public List<UsuariosDTO> getUsuarios(){
@@ -41,4 +46,29 @@ public class UsuariosController {
     public void deleteUsuario(@PathVariable Long id) {
         usuariosService.deleteUser(id);
     }
+
+
+
+
+    @GetMapping("/estudiantes")
+    public List<UsuariosDTO> getEstudiantes() {
+
+        return usuariosRepository.findByRol("ESTUDIANTE")
+                .stream()
+                .map(usuariosMapper::userEntityToUserDTO)
+                .toList();
+    }
+
+
+
+    @GetMapping("/codigos")
+    public List<String> getCodigosEstudiantes() {
+        return usuariosRepository.findAll()
+                .stream()
+                .filter(u -> u.getRol() != null && u.getRol().equalsIgnoreCase("ESTUDIANTE"))
+                .map(UsuariosEntity::getCodigoEstudiante)
+                .filter(c -> c != null && !c.isBlank())
+                .toList();
+    }
+
 }
