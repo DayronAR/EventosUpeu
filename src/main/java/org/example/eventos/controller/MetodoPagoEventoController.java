@@ -1,41 +1,48 @@
 package org.example.eventos.controller;
 
-import lombok.RequiredArgsConstructor;
 import org.example.eventos.dto.MetodoPagoEventoDTO;
 import org.example.eventos.service.MetodoPagoEventoService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/metodo-pagos-eventos")
-@RequiredArgsConstructor
 public class MetodoPagoEventoController {
 
-    private final MetodoPagoEventoService metodoPagoEventoService;
+    @Autowired
+    private MetodoPagoEventoService metodoPagoEventoService;
 
     @GetMapping
-    private List<MetodoPagoEventoDTO> findAll() {
+    public List<MetodoPagoEventoDTO> findAll(@RequestParam(value = "eventoId", required = false) Long eventoId) {
+        if (eventoId != null) {
+            return metodoPagoEventoService.findByEventoId(eventoId);
+        }
         return metodoPagoEventoService.findAll();
     }
 
     @GetMapping("/{id}")
-    private MetodoPagoEventoDTO findById(@PathVariable Long id) {
+    public MetodoPagoEventoDTO findById(@PathVariable Long id) {
         return metodoPagoEventoService.findById(id);
     }
 
     @PostMapping
-    private MetodoPagoEventoDTO create(@RequestBody MetodoPagoEventoDTO metodoPagoEventoDTO) {
+    @PreAuthorize("hasAnyRole('ADMIN','COORDINADOR')")
+    public MetodoPagoEventoDTO create(@RequestBody MetodoPagoEventoDTO metodoPagoEventoDTO) {
         return metodoPagoEventoService.create(metodoPagoEventoDTO);
     }
 
     @PutMapping("/{id}")
-    private MetodoPagoEventoDTO update(@PathVariable Long id, @RequestBody MetodoPagoEventoDTO metodoPagoEventoDTO) {
+    @PreAuthorize("hasAnyRole('ADMIN','COORDINADOR')")
+    public MetodoPagoEventoDTO update(@PathVariable Long id, @RequestBody MetodoPagoEventoDTO metodoPagoEventoDTO) {
         return metodoPagoEventoService.update(id, metodoPagoEventoDTO);
     }
 
     @DeleteMapping("/{id}")
-    private void delete(@PathVariable Long id) {
+    @PreAuthorize("hasAnyRole('ADMIN','COORDINADOR')")
+    public void delete(@PathVariable Long id) {
         metodoPagoEventoService.delete(id);
     }
 }

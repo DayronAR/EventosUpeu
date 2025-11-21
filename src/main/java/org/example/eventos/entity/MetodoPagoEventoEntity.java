@@ -1,13 +1,15 @@
 package org.example.eventos.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "metodo_pagos_eventos")
+@Table(name = "metodos_pago_eventos")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -31,6 +33,7 @@ public class MetodoPagoEventoEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "evento_id", nullable = false)
+    @JsonBackReference("evento-metodos")
     private EventoEntity evento;
 
     @PrePersist

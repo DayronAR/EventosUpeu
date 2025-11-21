@@ -6,6 +6,8 @@ import java.util.List;
 public interface PagoService {
 
     List<PagoDTO> findAll();
+    List<PagoDTO> findByEventoId(Long eventoId);
+    List<PagoDTO> findByInscripcionId(Long inscripcionId);
 
     PagoDTO findById(long id);
 

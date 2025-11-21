@@ -6,6 +6,8 @@ import org.example.eventos.entity.FechaeventoEntity;
 import org.example.eventos.mapper.FechaeventoMapper;
 
 import org.example.eventos.repository.FechaeventoRepository;
+import org.example.eventos.repository.EventoRepository;
+import org.example.eventos.entity.EventoEntity;
 import org.example.eventos.service.FechaeventoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -20,6 +22,9 @@ public class FechaeventoServiceImpl implements FechaeventoService {
 
     @Autowired
     private FechaeventoMapper fechaeventoMapper;
+
+    @Autowired
+    private EventoRepository eventoRepository;
 
     @Override
     public List<FechaeventoDTO> listarTodos() {
@@ -36,6 +41,11 @@ public class FechaeventoServiceImpl implements FechaeventoService {
     @Override
     public FechaeventoDTO crear(FechaeventoDTO fechaeventoDTO) {
         FechaeventoEntity fechaeventoEntity = fechaeventoMapper.FechaeventoDTOAFechaeventoEntity(fechaeventoDTO);
+        if (fechaeventoDTO.getEventoId() != null) {
+            EventoEntity evento = eventoRepository.findById(fechaeventoDTO.getEventoId())
+                    .orElseThrow(() -> new EntityNotFoundException("Evento no encontrado"));
+            fechaeventoEntity.setEvento(evento);
+        }
         FechaeventoEntity guardado = fechaeventoRepository.save(fechaeventoEntity);
         return fechaeventoMapper.fechaeventoEntityAFechaeventoDTO(guardado);
     }
@@ -50,6 +60,12 @@ public class FechaeventoServiceImpl implements FechaeventoService {
         fechaeventoEntity.setDescripcion(fechaeventoDTO.getDescripcion());
         fechaeventoEntity.setUpdatedAt(LocalDateTime.now());
 
+        if (fechaeventoDTO.getEventoId() != null) {
+            EventoEntity evento = eventoRepository.findById(fechaeventoDTO.getEventoId())
+                    .orElseThrow(() -> new EntityNotFoundException("Evento no encontrado"));
+            fechaeventoEntity.setEvento(evento);
+        }
+
         FechaeventoEntity actualizado = fechaeventoRepository.save(fechaeventoEntity);
         return fechaeventoMapper.fechaeventoEntityAFechaeventoDTO(actualizado);
     }
@@ -61,5 +77,10 @@ public class FechaeventoServiceImpl implements FechaeventoService {
             throw new EntityNotFoundException("Evento no encontrado");
         }
         fechaeventoRepository.deleteById(id);
+    }
+
+    @Override
+    public List<FechaeventoDTO> listarPorEventoId(Long eventoId) {
+        return fechaeventoMapper.fechaeventoEntitiesAFechaeventoDTOs(fechaeventoRepository.findByEvento_Id(eventoId));
     }
 }

@@ -1,5 +1,6 @@
 package org.example.eventos.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.*;
 import java.time.LocalDateTime;
 import java.util.Date;
@@ -10,14 +11,16 @@ import java.util.Date;
 @AllArgsConstructor
 public class PagoDTO {
     private long id;
-    private long inscripcionId;
+    private Long inscripcionId;
     private Double monto;
+    @JsonProperty("metodo")
     private String metodoPago;
+    @JsonProperty("transaccionId")
     private String numeroOperacion;
     private String comprobanteUrl;
     private String estado;
     private LocalDateTime fechaPago;
-    private String verificadoPorId;
+    private Long verificadoPorId;
     private String notas;
 
     private Date createdAt;

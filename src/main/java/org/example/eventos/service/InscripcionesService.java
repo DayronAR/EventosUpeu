@@ -15,4 +15,14 @@ public interface InscripcionesService {
     InscripcionesDTO update(Long id, InscripcionesDTO inscripcionesDTO);
 
     void delete(Long id);
+
+    List<InscripcionesDTO> createBulk(Long eventoId, List<String> codigos);
+
+    List<InscripcionesDTO> findByUsuarioId(Long usuarioId);
+    List<InscripcionesDTO> findByEventoId(Long eventoId);
+    List<InscripcionesDTO> findByCodigoEstudiante(String codigoEstudiante);
+
+    InscripcionesDTO updateEstado(Long id, String estado);
+    List<InscripcionesDTO> updateEstadoBulk(List<Long> ids, String estado);
+    InscripcionesDTO markAsistioFromScan(Long id, Long scannedById);
 }

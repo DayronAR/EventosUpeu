@@ -6,6 +6,7 @@ import java.util.List;
 public interface MetodoPagoEventoService {
 
     List<MetodoPagoEventoDTO> findAll();
+    List<MetodoPagoEventoDTO> findByEventoId(Long eventoId);
 
     MetodoPagoEventoDTO findById(Long id);
 

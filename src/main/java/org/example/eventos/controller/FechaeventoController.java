@@ -20,7 +20,10 @@ public class FechaeventoController {
     private FechaeventoService fechaeventoService;
 
     @GetMapping
-    public ResponseEntity<List<FechaeventoDTO>> listar() {
+    public ResponseEntity<List<FechaeventoDTO>> listar(@RequestParam(value = "eventoId", required = false) Long eventoId) {
+        if (eventoId != null) {
+            return new ResponseEntity<>(fechaeventoService.listarPorEventoId(eventoId), HttpStatus.OK);
+        }
         return new ResponseEntity<>(fechaeventoService.listarTodos(), HttpStatus.OK);
     }
 

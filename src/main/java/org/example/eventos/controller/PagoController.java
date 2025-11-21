@@ -15,7 +15,14 @@ public class PagoController {
     private final PagoService pagoService;
 
     @GetMapping
-    private List<PagoDTO> findAll() {
+    private List<PagoDTO> findAll(@RequestParam(value = "eventoId", required = false) Long eventoId,
+                                  @RequestParam(value = "inscripcionId", required = false) Long inscripcionId) {
+        if (eventoId != null) {
+            return pagoService.findByEventoId(eventoId);
+        }
+        if (inscripcionId != null) {
+            return pagoService.findByInscripcionId(inscripcionId);
+        }
         return pagoService.findAll();
     }
 
@@ -37,5 +44,10 @@ public class PagoController {
     @DeleteMapping("/{id}")
     private void delete(@PathVariable Long id) {
         pagoService.delete(id);
+    }
+
+    @GetMapping("/config")
+    private java.util.Map<String, String> config() {
+        return java.util.Map.of("yapeNumber", "977915791");
     }
 }

@@ -24,6 +24,16 @@ public class EstudianteUpeuController {
         return ResponseEntity.ok(service.findByCodigo(codigo));
     }
 
+    @GetMapping("/by-email/{email}")
+    public ResponseEntity<EstudianteUpeuDTO> getByEmail(@PathVariable String email) {
+        return ResponseEntity.ok(service.findByEmail(email));
+    }
+
+    @GetMapping("/email/{email}")
+    public ResponseEntity<EstudianteUpeuDTO> getByEmailAlt(@PathVariable String email) {
+        return ResponseEntity.ok(service.findByEmail(email));
+    }
+
     @PostMapping
     public ResponseEntity<EstudianteUpeuDTO> create(@RequestBody EstudianteUpeuDTO dto) {
         return ResponseEntity.ok(service.create(dto));

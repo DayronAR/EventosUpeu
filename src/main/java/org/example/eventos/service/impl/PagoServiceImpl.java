@@ -28,6 +28,16 @@ public class PagoServiceImpl implements PagoService {
     }
 
     @Override
+    public List<PagoDTO> findByEventoId(Long eventoId) {
+        return pagoMapper.pagoEntitiesToPagoDTOs(pagoRepository.findByInscripcion_Evento_Id(eventoId));
+    }
+
+    @Override
+    public List<PagoDTO> findByInscripcionId(Long inscripcionId) {
+        return pagoMapper.pagoEntitiesToPagoDTOs(pagoRepository.findByInscripcion_Id(inscripcionId));
+    }
+
+    @Override
     public PagoDTO findById(long id) {
         Optional<PagoEntity> pago = pagoRepository.findById(id);
         return pago.map(pagoMapper::pagoEntityToPagoDTO).orElse(null);

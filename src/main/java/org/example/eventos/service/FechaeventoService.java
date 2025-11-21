@@ -11,4 +11,5 @@ public interface FechaeventoService {
     FechaeventoDTO crear(FechaeventoDTO fechaeventoDTO);
     FechaeventoDTO actualizar(Long id, FechaeventoDTO fechaeventoDTO);
     void eliminar(Long id);
+    List<FechaeventoDTO> listarPorEventoId(Long eventoId);
 }

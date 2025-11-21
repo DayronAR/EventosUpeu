@@ -6,7 +6,10 @@ import org.example.eventos.entity.UsuariosEntity;
 import org.example.eventos.mapper.UsuariosMapper;
 import org.example.eventos.repository.UsuariosRepository;
 import org.example.eventos.service.UsuariosService;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -16,6 +19,7 @@ public class UsuariosServiceImpl implements UsuariosService {
 
     private final UsuariosRepository usuariosRepository;
     private final UsuariosMapper usuariosMapper;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public List<UsuariosDTO> findAllUsers() {
@@ -24,52 +28,59 @@ public class UsuariosServiceImpl implements UsuariosService {
 
     @Override
     public UsuariosDTO findUserById(Long id) {
-        UsuariosEntity usuariosEntity = usuariosRepository.findById(id).orElseThrow(()
-        -> new RuntimeException("User not found with id: " + id));
+        UsuariosEntity usuariosEntity = usuariosRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
         return usuariosMapper.userEntityToUserDTO(usuariosEntity);
     }
 
     @Override
     public UsuariosDTO createUser(UsuariosDTO usuariosDTO) {
+        if (usuariosRepository.existsByEmailIgnoreCase(usuariosDTO.getEmail())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El correo ya está registrado");
+        }
+        if (usuariosDTO.getPassword() == null || usuariosDTO.getPassword().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La contraseña es obligatoria");
+        }
 
-        UsuariosEntity usuariosEntity = new UsuariosEntity();
-        usuariosEntity.setNombre(usuariosDTO.getNombre());
-        usuariosEntity.setApellidos(usuariosDTO.getApellidos());
-        usuariosEntity.setEmail(usuariosDTO.getEmail());
-        usuariosEntity.setCodigoEstudiante(usuariosDTO.getCodigoEstudiante());
-        usuariosEntity.setRol(usuariosDTO.getRol());
+        UsuariosEntity usuariosEntity = usuariosMapper.userDTOToUserEntity(usuariosDTO);
+        usuariosEntity.setRol(usuariosDTO.getRol() == null ? "USER" : usuariosDTO.getRol());
         usuariosEntity.setActivo(usuariosDTO.isActivo());
-        usuariosEntity.setAsistencias(usuariosDTO.getAsistencias());
+        usuariosEntity.setPassword(passwordEncoder.encode(usuariosDTO.getPassword()));
+
         UsuariosEntity save = usuariosRepository.save(usuariosEntity);
         return usuariosMapper.userEntityToUserDTO(save);
     }
 
     @Override
     public UsuariosDTO updateUser(Long id, UsuariosDTO usuariosDTO) {
+        UsuariosEntity usuariosEntity = usuariosRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
 
-        if (usuariosRepository.findById(id).isPresent()) {
-            UsuariosEntity usuariosEntity = new UsuariosEntity();
-            usuariosEntity.setId(id);
-            usuariosEntity.setNombre(usuariosDTO.getNombre());
-            usuariosEntity.setApellidos(usuariosDTO.getApellidos());
-            usuariosEntity.setEmail(usuariosDTO.getEmail());
-            usuariosEntity.setCodigoEstudiante(usuariosDTO.getCodigoEstudiante());
-            usuariosEntity.setRol(usuariosDTO.getRol());
-            usuariosEntity.setActivo(usuariosDTO.isActivo());
-            usuariosEntity.setAsistencias(usuariosDTO.getAsistencias());
-            UsuariosEntity save = usuariosRepository.save(usuariosEntity);
-            return usuariosMapper.userEntityToUserDTO(save);
-        }throw new RuntimeException("User not found with id: " + id);
+        if (!usuariosEntity.getEmail().equalsIgnoreCase(usuariosDTO.getEmail())
+                && usuariosRepository.existsByEmailIgnoreCase(usuariosDTO.getEmail())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El correo ya está registrado");
+        }
 
+        usuariosEntity.setNombre(usuariosDTO.getNombre());
+        usuariosEntity.setApellidos(usuariosDTO.getApellidos());
+        usuariosEntity.setEmail(usuariosDTO.getEmail());
+        usuariosEntity.setCodigoEstudiante(usuariosDTO.getCodigoEstudiante());
+        usuariosEntity.setRol(usuariosDTO.getRol() == null ? usuariosEntity.getRol() : usuariosDTO.getRol());
+        usuariosEntity.setActivo(usuariosDTO.isActivo());
 
+        if (usuariosDTO.getPassword() != null && !usuariosDTO.getPassword().isBlank()) {
+            usuariosEntity.setPassword(passwordEncoder.encode(usuariosDTO.getPassword()));
+        }
+
+        UsuariosEntity save = usuariosRepository.save(usuariosEntity);
+        return usuariosMapper.userEntityToUserDTO(save);
     }
 
     @Override
     public void deleteUser(Long id) {
-        if (usuariosRepository.findById(id).isPresent()) {
-            usuariosRepository.deleteById(id);
-        } else {
-            throw new RuntimeException("User not found with id: " + id);
+        if (!usuariosRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado");
         }
+        usuariosRepository.deleteById(id);
     }
 }

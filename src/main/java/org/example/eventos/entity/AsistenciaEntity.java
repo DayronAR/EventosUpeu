@@ -23,10 +23,13 @@ public class AsistenciaEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Relación con Inscripción (1 inscripción -> muchas asistencias)
-    //@ManyToOne(fetch = FetchType.LAZY)
-    //@JoinColumn(name = "inscripcion_id", nullable = false)
-    //private InscripcionEntity inscripcion;
+    /**
+     * Relación Many-to-One con Inscripciones.
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "inscripcion_id")
+    @JsonBackReference("inscripcion-asistencias")
+    private InscripcionesEntity inscripcion;
 
     // Relación con Usuario (quien registró la asistencia)
     //@ManyToOne(fetch = FetchType.LAZY)
@@ -47,8 +50,8 @@ public class AsistenciaEntity {
     private LocalDateTime createdAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "usuario_id", referencedColumnName = "id")//, nullable = false)
-    @JsonBackReference
+    @JoinColumn(name = "registrado_por", referencedColumnName = "id")
+    @JsonBackReference("usuario-asistencias")
     private UsuariosEntity usuario;
 
 

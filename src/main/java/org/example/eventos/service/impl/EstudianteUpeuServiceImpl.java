@@ -7,6 +7,8 @@ import org.example.eventos.mapper.EstudianteUpeuMapper;
 import org.example.eventos.repository.EstudianteUpeuRepository;
 import org.example.eventos.service.EstudianteUpeuService;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
 
 import java.util.List;
 
@@ -26,7 +28,14 @@ public class EstudianteUpeuServiceImpl implements EstudianteUpeuService {
     @Override
     public EstudianteUpeuDTO findByCodigo(Long codigo) {
         EstudianteUpeuEntity entity = repository.findById(codigo)
-                .orElseThrow(() -> new RuntimeException("Estudiante no encontrado con código: " + codigo));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Estudiante no encontrado"));
+        return mapper.estudianteUpeuEntityToEstudianteUpeuDTO(entity);
+    }
+
+    @Override
+    public EstudianteUpeuDTO findByEmail(String email) {
+        EstudianteUpeuEntity entity = repository.findByEmailIgnoreCase(email)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Estudiante no encontrado"));
         return mapper.estudianteUpeuEntityToEstudianteUpeuDTO(entity);
     }
 
@@ -40,7 +49,7 @@ public class EstudianteUpeuServiceImpl implements EstudianteUpeuService {
     @Override
     public EstudianteUpeuDTO update(Long codigo, EstudianteUpeuDTO dto) {
         EstudianteUpeuEntity existing = repository.findById(codigo)
-                .orElseThrow(() -> new RuntimeException("Estudiante no encontrado con código: " + codigo));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Estudiante no encontrado"));
 
         existing.setNombre(dto.getNombre());
         existing.setApellidos(dto.getApellidos());
@@ -58,7 +67,7 @@ public class EstudianteUpeuServiceImpl implements EstudianteUpeuService {
     @Override
     public void delete(Long codigo) {
         if (!repository.existsById(codigo)) {
-            throw new RuntimeException("Estudiante no encontrado con código: " + codigo);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Estudiante no encontrado");
         }
         repository.deleteById(codigo);
     }

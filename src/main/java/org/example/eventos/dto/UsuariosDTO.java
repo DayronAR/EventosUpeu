@@ -1,13 +1,12 @@
 package org.example.eventos.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.example.eventos.entity.AsistenciaEntity;
 
 import java.util.Date;
-import java.util.List;
 
 @Getter
 @Setter
@@ -16,7 +15,11 @@ import java.util.List;
 public class UsuariosDTO {
     private Long id;
     private String email;
-    private int codigoEstudiante;
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private String password;
+
+    private String codigoEstudiante;
     private String nombre;
     private String apellidos;
     private String rol;
@@ -24,8 +27,4 @@ public class UsuariosDTO {
 
     private Date createdAt;
     private Date updatedAt;
-
-
-    private List<AsistenciaEntity> asistencias;
-
 }

@@ -23,8 +23,8 @@ public class EventoDTO {
     private String imagenUrl;
     private Boolean estado;
 
-    private Long creadoPor;
-    private Long actualizadoPor;
+    private Long creadoPorId;
+    private Long actualizadoPorId;
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

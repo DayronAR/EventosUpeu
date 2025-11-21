@@ -18,27 +18,27 @@ public class UsuariosController {
     private final UsuariosService usuariosService;
 
     @GetMapping
-    private List<UsuariosDTO> getUsuarios(){
+    public List<UsuariosDTO> getUsuarios(){
         return usuariosService.findAllUsers();
     }
 
     @GetMapping("/{id}")
-    private UsuariosDTO getUsuarioById(@PathVariable Long id) {
+    public UsuariosDTO getUsuarioById(@PathVariable Long id) {
         return usuariosService.findUserById(id);
     }
 
     @PostMapping
-    private UsuariosDTO createUsuario(@RequestBody UsuariosDTO usuariosDTO) {
+    public UsuariosDTO createUsuario(@RequestBody UsuariosDTO usuariosDTO) {
         return usuariosService.createUser(usuariosDTO);
     }
 
     @PutMapping("/{id}")
-    private UsuariosDTO updateUsuario(@PathVariable Long id, @RequestBody UsuariosDTO usuariosDTO) {
+    public UsuariosDTO updateUsuario(@PathVariable Long id, @RequestBody UsuariosDTO usuariosDTO) {
         return usuariosService.updateUser(id, usuariosDTO);
     }
 
     @DeleteMapping("/{id}")
-    private void deleteUsuario(@PathVariable Long id) {
+    public void deleteUsuario(@PathVariable Long id) {
         usuariosService.deleteUser(id);
     }
 }

@@ -1,8 +1,7 @@
 package org.example.eventos.entity;
 
-import jakarta.persistence.Entity;
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
-import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -11,7 +10,7 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "logsactividad")
+@Table(name = "logs_actividad")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -22,10 +21,10 @@ public class LogactividadEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Relación con usuario
-    //@ManyToOne
-    //@JoinColumn(name = "usuario_id", nullable = false)
-    //private UsuarioEntity usuario;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "usuario_id")
+    @JsonBackReference("usuario-logs")
+    private UsuariosEntity usuario;
 
     private String accion;
     private String entidad;

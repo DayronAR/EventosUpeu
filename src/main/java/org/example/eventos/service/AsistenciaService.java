@@ -12,4 +12,6 @@ public interface AsistenciaService {
     AsistenciaDTO crear(AsistenciaDTO asistenciaDTO);
     AsistenciaDTO actualizar(Long id, AsistenciaDTO asistenciaDTO);
     void eliminar(Long id);
+    List<AsistenciaDTO> listarPorEventoId(Long eventoId);
+    List<AsistenciaDTO> listarPorInscripcionId(Long inscripcionId);
 }

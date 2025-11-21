@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 
@@ -27,19 +28,22 @@ public class EventoController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN','COORDINADOR')")
     public ResponseEntity<EventoDTO> crear(@Valid @RequestBody EventoDTO eventoDTO) {
         return new ResponseEntity<>(eventoService.crear(eventoDTO), HttpStatus.CREATED);
 
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN','COORDINADOR')")
     public ResponseEntity<EventoDTO> editar(@PathVariable Long id, @Valid @RequestBody EventoDTO eventoDTO) {
         return new ResponseEntity<>(eventoService.actualizar(id, eventoDTO), HttpStatus.OK);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> eliminar(@PathVariable Long id) {
+    @PreAuthorize("hasAnyRole('ADMIN','COORDINADOR')")
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         eventoService.eliminar(id);
-        return new ResponseEntity<>("eliminado", HttpStatus.OK);
+        return ResponseEntity.noContent().build();
     }
 }

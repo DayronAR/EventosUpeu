@@ -1,15 +1,13 @@
 package org.example.eventos.entity;
 
 import jakarta.persistence.*;
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "estudiantes_upeu")
-@Getter
-@Setter
+@Data
 @NoArgsConstructor
 public class EstudianteUpeuEntity {
 
@@ -39,8 +37,17 @@ public class EstudianteUpeuEntity {
     @Column(length = 20)
     private String telefono;
 
+
+
+
+
     @Column(nullable = false)
-    private Boolean estado = true;
+    private boolean estado = true;
+
+
+
+
+
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();

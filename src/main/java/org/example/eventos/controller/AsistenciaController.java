@@ -20,7 +20,14 @@ public class AsistenciaController {
     private AsistenciaService asistenciaService;
 
     @GetMapping
-    public ResponseEntity<List<AsistenciaDTO>> listar() {
+    public ResponseEntity<List<AsistenciaDTO>> listar(@RequestParam(value = "eventoId", required = false) Long eventoId,
+                                                      @RequestParam(value = "inscripcionId", required = false) Long inscripcionId) {
+        if (eventoId != null) {
+            return new ResponseEntity<>(asistenciaService.listarPorEventoId(eventoId), HttpStatus.OK);
+        }
+        if (inscripcionId != null) {
+            return new ResponseEntity<>(asistenciaService.listarPorInscripcionId(inscripcionId), HttpStatus.OK);
+        }
         return new ResponseEntity<>(asistenciaService.listarTodos(), HttpStatus.OK);
     }
 

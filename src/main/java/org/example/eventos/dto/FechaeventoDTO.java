@@ -17,4 +17,5 @@ public class FechaeventoDTO {
     private String descripcion;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private Long eventoId;
 }

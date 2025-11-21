@@ -28,6 +28,13 @@ public class MetodoPagoEventoServiceImpl implements MetodoPagoEventoService {
     }
 
     @Override
+    public List<MetodoPagoEventoDTO> findByEventoId(Long eventoId) {
+        return metodoPagoEventoMapper.metodoPagoEventoEntitiesToMetodoPagoEventoDTOs(
+                metodoPagoEventoRepository.findByEvento_Id(eventoId)
+        );
+    }
+
+    @Override
     public MetodoPagoEventoDTO findById(Long id) {
         return metodoPagoEventoRepository.findById(id)
                 .map(metodoPagoEventoMapper::metodoPagoEventoEntityToMetodoPagoEventoDTO)
